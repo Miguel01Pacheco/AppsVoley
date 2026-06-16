@@ -1,0 +1,81 @@
+# Dependencias
+node_modules/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Variables de entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Build React/Vite
+dist/
+build/
+
+# Archivos temporales
+.tmp/
+.temp/
+.cache/
+
+# Cobertura de tests
+coverage/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# JetBrains
+.idea/
+
+# Archivos de configuración locales
+*.local
+
+# SQLite
+*.sqlite
+*.sqlite3
+
+# Dumps de base de datos
+*.sql
+
+# Archivos comprimidos
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+
+# Certificados
+*.pem
+*.key
+
+# Archivos de entorno de Node
+.npm
+.npmrc
+
+# Vercel
+.vercel/
+
+# Netlify
+.netlify/
+
+# Turborepo
+.turbo/
+
+# Next.js
+.next/
+
+# Archivos de TypeScript
+*.tsbuildinfo
