@@ -1,12 +1,22 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Modal, Button, Form } from 'react-bootstrap';
 import api from '../services/api';
+
+const POSITIONS: Record<string, { label: string; color: string }> = {
+  armador: { label: 'Armador', color: '#3b82f6' },
+  opuesto: { label: 'Opuesto', color: '#ef4444' },
+  punta: { label: 'Punta', color: '#22c55e' },
+  central: { label: 'Central', color: '#f97316' },
+  libero: { label: 'Líbero', color: '#eab308' },
+};
 
 const PlayersPage: React.FC = () => {
   const [players, setPlayers] = useState<any[]>([]);
   const [teams, setTeams] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [filterTeam, setFilterTeam] = useState<string>('');
   const [formData, setFormData] = useState({ first_name: '', last_name: '', number: '', position: 'punta', team_id: '' });
 
   useEffect(() => {
@@ -44,17 +54,48 @@ const PlayersPage: React.FC = () => {
     }
   };
 
+  const handleDelete = async (playerId: number) => {
+    if (!window.confirm('¿Estás seguro de eliminar este jugador?')) return;
+    try {
+      await api.delete(`/players/${playerId}`);
+      const { data } = await api.get('/players');
+      setPlayers(data);
+    } catch (error) {
+      console.error('Error deleting player', error);
+    }
+  };
+
+  const filteredPlayers = filterTeam
+    ? players.filter(p => p.team_id.toString() === filterTeam)
+    : players;
+
+  const getTeamName = (teamId: number) => {
+    const team = teams.find(t => t.id === teamId);
+    return team?.name || 'Sin equipo';
+  };
+
   return (
     <div className="fade-in">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+      <div className="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <h2 className="fw-bold m-0">Jugadores</h2>
-        <button 
-          className="btn btn-primary rounded-pill px-4 fw-semibold"
-          onClick={() => setShowModal(true)}
-          disabled={teams.length === 0}
-        >
-          + Nuevo Jugador
-        </button>
+        <div className="d-flex gap-2 align-items-center">
+          <select
+            className="form-select form-select-sm bg-transparent text-white border-secondary rounded-pill"
+            style={{ width: 'auto', minWidth: 150 }}
+            value={filterTeam}
+            onChange={e => setFilterTeam(e.target.value)}
+          >
+            <option value="" className="text-dark">Todos los equipos</option>
+            {teams.map(t => <option key={t.id} value={t.id} className="text-dark">{t.name}</option>)}
+          </select>
+          <button 
+            className="btn btn-primary rounded-pill px-4 fw-semibold"
+            onClick={() => setShowModal(true)}
+            disabled={teams.length === 0}
+          >
+            + Nuevo Jugador
+          </button>
+        </div>
       </div>
       
       {teams.length === 0 && (
@@ -62,7 +103,11 @@ const PlayersPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="text-center py-5 text-secondary">Cargando jugadores...</div>
+        <div className="text-center py-5">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Cargando...</span>
+          </div>
+        </div>
       ) : (
         <div className="card border-0 overflow-hidden">
           <div className="table-responsive">
@@ -72,33 +117,55 @@ const PlayersPage: React.FC = () => {
                   <th className="px-4 py-3 border-0">Número</th>
                   <th className="px-4 py-3 border-0">Nombre</th>
                   <th className="px-4 py-3 border-0">Posición</th>
+                  <th className="px-4 py-3 border-0">Equipo</th>
                   <th className="px-4 py-3 border-0">Estado</th>
                   <th className="px-4 py-3 border-0 text-end">Acciones</th>
                 </tr>
               </thead>
               <tbody>
-                {players.length === 0 ? (
+                {filteredPlayers.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="text-center py-5 text-secondary">
+                    <td colSpan={6} className="text-center py-5 text-secondary">
                       No hay jugadores registrados.
                     </td>
                   </tr>
                 ) : (
-                  players.map((player) => (
-                    <tr key={player.id} className="align-middle">
-                      <td className="px-4 py-3 fw-bold">#{player.number}</td>
-                      <td className="px-4 py-3">{player.first_name} {player.last_name}</td>
-                      <td className="px-4 py-3 text-capitalize">{player.position}</td>
-                      <td className="px-4 py-3">
-                        <span className={`badge rounded-pill ${player.active ? 'bg-success' : 'bg-secondary'}`}>
-                          {player.active ? 'Activo' : 'Inactivo'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-end">
-                        <button className="btn btn-sm btn-outline-light rounded-pill">Editar</button>
-                      </td>
-                    </tr>
-                  ))
+                  filteredPlayers.map((player) => {
+                    const pos = POSITIONS[player.position] || { label: player.position, color: '#6b7280' };
+                    return (
+                      <tr key={player.id} className="align-middle">
+                        <td className="px-4 py-3 fw-bold">#{player.number}</td>
+                        <td className="px-4 py-3">{player.first_name} {player.last_name}</td>
+                        <td className="px-4 py-3">
+                          <span
+                            className="badge rounded-pill"
+                            style={{ backgroundColor: `${pos.color}33`, color: pos.color }}
+                          >
+                            {pos.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-secondary">{getTeamName(player.team_id)}</td>
+                        <td className="px-4 py-3">
+                          <span className={`badge rounded-pill ${player.active ? 'bg-success' : 'bg-secondary'}`}>
+                            {player.active ? 'Activo' : 'Inactivo'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-end">
+                          <div className="d-flex gap-2 justify-content-end">
+                            <Link to={`/jugador/${player.id}/stats`} className="btn btn-sm btn-outline-info rounded-pill">
+                              📊 Stats
+                            </Link>
+                            <button
+                              className="btn btn-sm btn-outline-danger rounded-pill"
+                              onClick={() => handleDelete(player.id)}
+                            >
+                              🗑️
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>

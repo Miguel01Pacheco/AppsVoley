@@ -2,9 +2,12 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/common/Navbar';
 import TeamsPage from './pages/TeamsPage';
+import TeamDetailPage from './pages/TeamDetailPage';
 import PlayersPage from './pages/PlayersPage';
+import PlayerStatsPage from './pages/PlayerStatsPage';
 import MatchesPage from './pages/MatchesPage';
 import MatchTrackerPage from './pages/MatchTrackerPage';
+import StatsPage from './pages/StatsPage';
 
 function App() {
   return (
@@ -13,11 +16,14 @@ function App() {
         <Navbar />
         <main className="main-content container mt-4">
           <Routes>
-            <Route path="/" element={<Navigate to="/teams" replace />} />
+            <Route path="/" element={<Navigate to="/estadisticas" replace />} />
             <Route path="/teams" element={<TeamsPage />} />
+            <Route path="/equipos/:id" element={<TeamDetailPage />} />
             <Route path="/players" element={<PlayersPage />} />
+            <Route path="/jugador/:id/stats" element={<PlayerStatsPage />} />
             <Route path="/matches" element={<MatchesPage />} />
             <Route path="/tracker/:matchId" element={<MatchTrackerPage />} />
+            <Route path="/estadisticas" element={<StatsPage />} />
           </Routes>
         </main>
       </div>

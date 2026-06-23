@@ -18,14 +18,15 @@ import playerRoutes from './routes/playerRoutes';
 import matchRoutes from './routes/matchRoutes';
 import actionRoutes from './routes/actionRoutes';
 import seasonRoutes from './routes/seasonRoutes';
+import statsRoutes from './routes/statsRoutes';
 
-// We will mount routes here
+// Mount routes
 app.use('/api/teams', teamRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/actions', actionRoutes);
 app.use('/api/seasons', seasonRoutes);
-// app.use('/api/actions', actionRoutes);
+app.use('/api/stats', statsRoutes);
 
 // Error handling middleware
 app.use(errorHandler);
