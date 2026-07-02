@@ -1,4 +1,5 @@
 import db from './database';
+import bcrypt from 'bcryptjs';
 
 /**
  * Ejecuta todas las migraciones de la base de datos.
@@ -136,9 +137,41 @@ export function runMigrations(): void {
       CREATE INDEX IF NOT EXISTS idx_actions_match_player ON actions(match_id, player_id);
       CREATE INDEX IF NOT EXISTS idx_actions_type ON actions(action_type);
     `);
+
+    // -----------------------------------------------
+    // Tabla: users (Usuarios del sistema)
+    // -----------------------------------------------
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        email TEXT NOT NULL UNIQUE,
+        password_hash TEXT NOT NULL,
+        role TEXT NOT NULL DEFAULT 'viewer' CHECK(role IN ('admin', 'viewer')),
+        active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0, 1)),
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      )
+    `);
+
+    db.exec(`
+      CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+      CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+    `);
   });
 
   migrate();
 
+  // Seed: crear usuario admin por defecto si no hay usuarios
+  const userCount = (db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number }).count;
+  if (userCount === 0) {
+    const password_hash = bcrypt.hashSync('admin123', 10);
+    db.prepare(`
+      INSERT INTO users (username, email, password_hash, role)
+      VALUES ('admin', 'admin@volleystats.com', ?, 'admin')
+    `).run(password_hash);
+    console.log('[Migraciones] Usuario admin creado: admin / admin123');
+  }
+
   console.log('[Migraciones] Migraciones completadas exitosamente.');
 }
+

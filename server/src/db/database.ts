@@ -1,4 +1,5 @@
 import Database from 'better-sqlite3';
+import type BetterSqlite3 from 'better-sqlite3';
 import path from 'path';
 import fs from 'fs';
 
@@ -12,7 +13,7 @@ if (!fs.existsSync(DATA_DIR)) {
 }
 
 // Crear e inicializar la conexión a la base de datos
-const db = new Database(DB_PATH);
+const db: BetterSqlite3.Database = new Database(DB_PATH);
 
 // Habilitar modo WAL para mejor rendimiento en concurrencia
 db.pragma('journal_mode = WAL');

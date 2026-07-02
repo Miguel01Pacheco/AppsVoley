@@ -19,8 +19,12 @@ import matchRoutes from './routes/matchRoutes';
 import actionRoutes from './routes/actionRoutes';
 import seasonRoutes from './routes/seasonRoutes';
 import statsRoutes from './routes/statsRoutes';
+import authRoutes from './routes/authRoutes';
+import userRoutes from './routes/userRoutes';
 
 // Mount routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/teams', teamRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/matches', matchRoutes);
